@@ -14,6 +14,20 @@ from .demo import TRAINING_LABEL, TRAINING_SOURCE, survey_frames
 from .export import capture_uploads, encoded_csv, fields_for, graphic, grid_csv
 from .frame import Scene, from_upload, original_attachment
 from .fieldreport import field_sheets
+from .handover import (
+    build_handover_package,
+    independent_alignment_check,
+    inspect_upload,
+    issue_receipt,
+    plan_payload,
+    prepare_handover,
+    public_inspection,
+    recompute_adopt,
+    recompute_adopt_csv,
+    receipt_pdf_bytes,
+    suggest_regions,
+    SHEET_PDF_PATH,
+)
 from .intake import commit_capture_batch, example_manifest, stage_capture_batch
 from .restore import create_restored_survey, receipt
 from .survey_index import GROUPS, REVIEW_OPTIONS, event_timeline, search_saved
@@ -336,6 +350,79 @@ def create_app(data_root=None):
         stream = field("bundle", "an evidence ZIP containing the original capture planes", required=True)
         raw = stream.read(60 * 1024**2 + 1)
         return jsonify(create_restored_survey(store, raw, request.form.get("survey_title"))), 201
+
+    # -- Authorized dual-photo colour handover packages ---------------------
+
+    @app.get("/api/results/<result_id>/handover/suggest")
+    def handover_suggest(result_id):
+        return jsonify(suggest_regions(store, result_id))
+
+    @app.post("/api/results/<result_id>/handover/plan")
+    def handover_plan(result_id):
+        prepared = prepare_handover(store, result_id, payload())
+        return jsonify(plan_payload(prepared))
+
+    @app.post("/api/results/<result_id>/handover/build")
+    def handover_build(result_id):
+        encoded = build_handover_package(store, result_id, payload())
+        return download(encoded, "application/zip", f"snowsection-authorized-handover-{result_id[:8]}.zip")
+
+    @app.post("/api/handover/inspect")
+    def handover_inspect():
+        stream = field("bundle", "an authorized handover ZIP", required=True)
+        package = inspect_upload(stream)
+        return jsonify(public_inspection(package))
+
+    @app.post("/api/handover/recompute")
+    def handover_recompute():
+        stream = field("bundle", "an authorized handover ZIP", required=True)
+        package = inspect_upload(stream)
+        mode = request.form.get("mode", "adopt")
+        if mode == "adopt":
+            if request.form.get("format") == "csv":
+                return download(recompute_adopt_csv(package), "text/csv",
+                                "handover-local-colour-readings.csv")
+            return jsonify(recompute_adopt(package, make_csv=False))
+        if mode == "independent":
+            markers_raw = request.form.get("markers")
+            if markers_raw:
+                try:
+                    markers = json.loads(markers_raw)
+                except (ValueError, TypeError) as exc:
+                    raise InputError("The independent-check markers must be a JSON list of marker pairs.") from exc
+            else:
+                markers = None
+            return jsonify(independent_alignment_check(package, markers))
+        raise InputError("Choose mode 'adopt' or 'independent'.")
+
+    @app.post("/api/handover/preview")
+    def handover_preview():
+        stream = field("bundle", "an authorized handover ZIP", required=True)
+        package = inspect_upload(stream)
+        response = make_response(package.preview)
+        response.mimetype = "image/png"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.post("/api/handover/sheet-pdf")
+    def handover_sheet_pdf():
+        stream = field("bundle", "an authorized handover ZIP", required=True)
+        package = inspect_upload(stream)
+        return download(package.files[SHEET_PDF_PATH], "application/pdf", "handover-sheet.pdf")
+
+    @app.post("/api/handover/receipt")
+    def handover_receipt():
+        stream = field("bundle", "an authorized handover ZIP", required=True)
+        package = inspect_upload(stream)
+        receipt = issue_receipt(
+            package,
+            request.form.get("recipient_lab", ""),
+            request.form.get("note", ""),
+            request.form.get("operator", ""),
+        )
+        if request.form.get("format") == "pdf":
+            return download(receipt_pdf_bytes(receipt), "application/pdf", "handover-receipt.pdf")
+        return jsonify(receipt), 201
 
     @app.get("/api/captures/<capture_id>/spot-sheet.png")
     def spot_sheet(capture_id):

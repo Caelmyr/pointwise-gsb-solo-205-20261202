@@ -100,6 +100,25 @@
         <label class="check"><input id="with-original" type="checkbox" checked>Include measured source images and masks</label>
         <button id="export-exchange" class="primary">Export field archive</button>
         <button id="export-field-sheet">Print field sheet PDF</button>
+
+        <section class="handover-block" aria-labelledby="handover-sender-title">
+          <h3 id="handover-sender-title">Authorized dual-photo colour handover · 授权双照色差交接包</h3>
+          <p class="handover-lead">Package one saved <em>Matched photo colour change</em> with one export-authorized original-image region per photograph. The ZIP carries only authorized pixels in its photos, support masks and preview, keeps the original registration and original coordinates, and includes the single review-qualified handover sheet.</p>
+          <label>Colour-difference record / 色差原单<select id="handover-result"></select></label>
+          <div id="handover-region-editors" class="region-editors"></div>
+          <div class="form-columns handover-meta">
+            <label>Issuing lab / 发出实验室<input id="handover-issuer" maxlength="120" placeholder="NS-01 optics lab"></label>
+            <label>Operator / 经办人<input id="handover-operator" maxlength="60" placeholder="Lin"></label>
+            <label>Recipient lab / 接收实验室<input id="handover-recipient" maxlength="120" placeholder="North cryo lab"></label>
+            <label>Grant reference / 授权编号<input id="handover-grant" maxlength="100" placeholder="GRANT-2026-12-01"></label>
+          </div>
+          <label>Handover note / 交接备注<input id="handover-note" maxlength="600"></label>
+          <div class="tool-actions">
+            <button id="handover-analyze" type="button">Analyze scope &amp; edge limits</button>
+            <button id="handover-build" type="button" class="primary">Build authorized handover ZIP</button>
+          </div>
+          <div id="handover-plan-output" class="handover-output" aria-live="polite"></div>
+        </section>
         <hr>
         <form id="batch-form"><label>Import a capture ZIP<input name="bundle" type="file" accept=".zip,application/zip" required></label><button type="submit">Preview import</button><button type="button" id="batch-commit" disabled>Import captures</button><a href="/api/intake/example.json">Manifest example</a></form>
         <div id="batch-verification"></div>
@@ -107,6 +126,33 @@
         <form id="check-exchange"><label>Verify a received ZIP<input name="bundle" type="file" accept=".zip,application/zip" required></label><button type="submit">Verify archive</button></form>
         <div id="exchange-verification"></div>
         <button id="restore-exchange" hidden>Restore as a separate survey</button>
+
+        <section class="handover-block" aria-labelledby="handover-receiver-title">
+          <h3 id="handover-receiver-title">Receive an authorized handover · 接收授权交接包</h3>
+          <p class="handover-lead">Inspect the one authoritative handover sheet and the operations it actually supports. Adopt the carried alignment to recompute only evidenced local colour differences, or independently refit the alignment from the marker images. When the alignment points are not in the shared regions, keep the receipt and wait for shareable alignment originals — receiving old records or partial readings is not a review of the whole photos.</p>
+          <form id="handover-check-form">
+            <label>Handover ZIP / 交接包<input name="bundle" type="file" accept=".zip,application/zip" required></label>
+            <button type="submit" class="primary">Inspect handover sheet</button>
+          </form>
+          <div id="handover-inspection" class="handover-output"></div>
+          <div id="handover-actions" class="handover-actions" hidden>
+            <div class="receipt-fields">
+              <label>Receiving laboratory / 收件实验室<input id="handover-receipt-lab" maxlength="120" placeholder="Your laboratory"></label>
+              <label>Receipt note / 回执备注<input id="handover-receipt-note" maxlength="700" placeholder="e.g. awaiting shareable alignment images"></label>
+            </div>
+            <button id="handover-adopt" type="button" class="primary">Recompute local ΔE · adopt carried alignment</button>
+            <button id="handover-csv" type="button">Download readings CSV</button>
+            <button id="handover-independent" type="button">Independently check alignment</button>
+            <button id="handover-preview" type="button">Show result preview</button>
+            <button id="handover-sheet-pdf" type="button">Download handover sheet PDF</button>
+            <button id="handover-receipt" type="button">Issue receipt (JSON)</button>
+            <button id="handover-receipt-pdf" type="button">Download receipt PDF</button>
+          </div>
+          <img id="handover-preview-img" class="handover-preview-img" alt="Authorized colour-difference preview" hidden>
+          <div id="handover-recompute-output" class="handover-output"></div>
+          <div id="handover-align-output" class="handover-output"></div>
+          <div id="handover-receipt-output" class="handover-output"></div>
+        </section>
       </section>
     </div>
     <aside class="tool-rail" aria-label="Measurement tools">
