@@ -72,6 +72,27 @@
         <div id="saved-list" class="findings"></div>
         <article id="saved-detail" hidden>
           <div class="image-toolbar"><div><h2 id="saved-title"></h2><p id="saved-info"></p></div><label>Layer<select id="result-layer"></select></label></div>
+          <div id="rail-strip-panel" hidden class="rail-strip-panel">
+            <div class="image-toolbar">
+              <div><h3>Rail strip base image</h3><p>Click the base image to trace a rail position back to its original photograph.</p></div>
+              <div class="viewer-actions">
+                <a id="rail-committed-link" class="button-link" download>Download measured strip</a>
+                <a id="rail-retake-link" class="button-link" download>Download retake guide</a>
+              </div>
+            </div>
+            <div class="image-stage rail-stage" id="rail-stage">
+              <img id="rail-base-image" alt="Rail strip base image with candidate ranges">
+            </div>
+            <div id="rail-origin-reading" class="rail-origin"></div>
+            <form id="rail-recheck-form" class="review-form">
+              <h3>Re-check a marker with a new end-span measurement</h3>
+              <label>Station id<input id="rail-recheck-station" maxlength="40" required></label>
+              <label>New measured end span (mm)<input id="rail-recheck-span" type="number" step="any" placeholder="leave blank to keep saved span"></label>
+              <label>New tolerance (mm)<input id="rail-recheck-tolerance" type="number" step="any" placeholder="optional"></label>
+              <button type="submit" class="primary">Re-check station</button>
+            </form>
+            <div id="rail-recheck-reading" class="rail-origin"></div>
+          </div>
           <div class="image-stage result-image"><img id="saved-image" alt="Saved measurement result"></div>
           <div id="saved-stats"></div>
           <div id="saved-data"></div>

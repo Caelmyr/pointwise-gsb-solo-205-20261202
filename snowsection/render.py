@@ -36,6 +36,8 @@ LAYERS = {
     "ripple": (186, 217, 249), "unusual": (233, 158, 91), "glint": (253, 228, 164),
     "lead": (244, 169, 80), "pane": (106, 228, 198), "loss": (246, 114, 113),
     "paint": (235, 194, 121), "first_only": (103, 196, 238), "second_only": (224, 177, 247),
+    "candidate_zone": (248, 193, 70), "missing_evidence": (213, 143, 235),
+    "ambiguous": (248, 193, 70), "committed_window": (154, 245, 151),
 }
 
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import grain, colour, colour_change, cover, contours, inlets, lineaments, mosaic, patch_grid, native_check, objects, optical_quality, panel, quality, reflectance, registration, render, routes, scale, texture, transects, treatment
+from . import grain, colour, colour_change, cover, contours, inlets, lineaments, mosaic, patch_grid, native_check, objects, optical_quality, panel, quality, rail, reflectance, registration, render, routes, scale, texture, transects, treatment
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -92,6 +92,9 @@ TOOLS = OrderedDict([
                          {"shift_x":0,"shift_y":0,"weight":.5}, None, "linear luma")),
     ("lab-pair", Operation("Matched photo colour change", "Repeat examination", 2, 2, "polygon", colour_change.matched_lab,
                           {"model":"translation","shift_x":0,"shift_y":0,"minimum_delta":8}, "unusual", "ΔE Lab")),
+    ("rail-strip", Operation("Three-photograph rail strip", "Repeat examination", 3, 3, "none", rail.solve_rail,
+                             {"end_span_mm": 300, "span_tolerance_mm": 1.0, "station_pitch_px": 12},
+                             "ambiguous", "mm")),
     ("overlap", Operation("Adjacent fragment overlap", "Repeat examination", 2, 9, "none", mosaic.assemble_survey,
                          {"max_conflict":.12,"feather_px":10}, "uncertain", "linear luma")),
     ("texture", Operation("Surface microtexture", "Surface detail", 1, 1, "polygon", texture.surface_roughness,
@@ -163,8 +166,12 @@ def compute(store, workspace_id, operation, capture_ids, parameters):
         report, arrays = tool.handler(frames, options)
     else:
         report, arrays = tool.handler(*frames, options)
-    if np.asarray(arrays["main"]).shape != frames[0].shape:
+    if operation != "rail-strip" and np.asarray(arrays["main"]).shape != frames[0].shape:
         raise RuntimeError("An operation returned a plane outside its reference coordinate grid.")
+    if operation == "rail-strip":
+        strip_shape = np.asarray(arrays["main"]).shape
+        if any(np.asarray(plane).shape != strip_shape for plane in arrays.values()):
+            raise RuntimeError("The rail solver returned planes of inconsistent size.")
     report["unit"] = tool.unit
     report["default_layer"] = tool.layer
     source = [

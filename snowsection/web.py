@@ -19,11 +19,12 @@ from .restore import create_restored_survey, receipt
 from .survey_index import GROUPS, REVIEW_OPTIONS, event_timeline, search_saved
 from .operations import TOOLS, compute, known_operation, reproduce
 from .colour import inspect_point
+from .rail_view import COMMITTED, RETAKE, provenance, rail_png, recheck_station
 from .render import LAYERS, PALETTES, inspection_view, png_bytes, result_image
 from .reviews import change_status, review_directory
 from .spot_sheet import contact_sheet, replay_spots
 from .store import BrokenEvidence, MissingRecord, StaleRecord, WorkspaceStore
-from .values import InputError, boolean, integer, mapping, sequence, text_value
+from .values import InputError, boolean, integer, mapping, member, sequence, text_value
 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -280,6 +281,50 @@ def create_app(data_root=None):
             raise InputError("Select a supported evidence layer.")
         plate = graphic(result, store.load_result_arrays(result), settings(), layer)
         return download(plate, "image/png", result.operation + "-plate.png")
+
+    @app.get("/api/results/<result_id>/rail-plate.png")
+    def rail_strip_plate(result_id):
+        result = store.find_result(result_id)
+        if result.operation != "rail-strip":
+            raise InputError("The rail strip plate is available only for a rail strip finding.")
+        view = member(request.args.get("view", COMMITTED), (COMMITTED, RETAKE), "Rail plate view")
+        plate = rail_png(result, store.load_result_arrays(result), settings(), view)
+        return download(plate, "image/png", f"snowsection-rail-{view}.png")
+
+    @app.get("/api/results/<result_id>/rail-origin")
+    def rail_origin(result_id):
+        result = store.find_result(result_id)
+        if result.operation != "rail-strip":
+            raise InputError("Rail provenance is available only for a rail strip finding.")
+        store.verify_result_sources(result)
+        row = request.args.get("y")
+        answer = provenance(
+            store.load_result_arrays(result), result.report,
+            request.args.get("x"), int(row) if row not in (None, "") else None,
+        )
+        answer["result_id"] = result_id
+        answer["captures"] = result.report.get("captures", [])
+        return jsonify(answer)
+
+    @app.post("/api/results/<result_id>/rail-recheck")
+    def rail_recheck(result_id):
+        previous = store.find_result(result_id)
+        if previous.operation != "rail-strip":
+            raise InputError("Rail recheck applies to a rail strip finding.")
+        store.verify_result_sources(previous)
+        data = payload()
+        station_id = text_value(data.get("station_id"), "Station identifier", 40)
+        # Recompute with the freshly supplied end span against the same sources
+        # and seam candidates; the older result stays stored and queryable.
+        params = dict(previous.params)
+        if data.get("end_span_mm") is not None:
+            params["end_span_mm"] = data["end_span_mm"]
+        if data.get("span_tolerance_mm") is not None:
+            params["span_tolerance_mm"] = data["span_tolerance_mm"]
+        _, _, current_report, _ = compute(
+            store, previous.workspace_id, "rail-strip", previous.captures, params
+        )
+        return jsonify(recheck_station(previous.report, current_report, station_id))
 
     @app.post("/api/workspaces/<workspace_id>/exchange")
     def exchange_create(workspace_id):

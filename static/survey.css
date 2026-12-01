@@ -198,3 +198,18 @@ dialog h2 { font-size: 1.2rem; }
   .image-toolbar { padding: 12px; }
   .tabs button { padding-inline: 8px; font-size: .79rem; }
 }
+.rail-strip-panel { display: flex; flex-direction: column; gap: 12px; }
+.rail-stage { overflow-x: auto; justify-content: flex-start; }
+#rail-base-image { cursor: crosshair; max-width: none; image-rendering: pixelated; }
+.button-link {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+  color: var(--ink); padding: 7px 12px; font-weight: 600; text-decoration: none; min-height: 36px;
+}
+.button-link:hover { border-color: #93abc0; background: #eef5fb; }
+.rail-origin { min-height: 1.5em; }
+.rail-origin-card {
+  border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 8px; padding: 10px 12px; background: var(--surface); display: flex; flex-direction: column; gap: 6px;
+}
+.rail-origin-card ul { margin: 0; padding-left: 18px; }

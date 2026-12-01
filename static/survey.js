@@ -22,6 +22,8 @@ const labels = {
   footprint_px:"Search footprint (px)", minimum_pixels:"Minimum pixels", reference_area_mm2:"Known area (mm²)",
   magenta_floor:"Copper tone colour cue", cyan_floor:"Cyan contrast", threshold_margin:"Cue ambiguity",
   minimum_clearance_mm:"Minimum image margin (mm)", maximum_blue_trace_cue:"Maximum blue trace cue",
+  end_span_mm:"Measured end-to-end span (mm)", span_tolerance_mm:"End span tolerance (mm)",
+  station_pitch_px:"Station ledger pitch (px)",
 };
 const palettes = {
   vitrail:"linear-gradient(90deg,#171e35,#3b426d,#836598,#c490ad,#fbddb5)",
@@ -295,6 +297,7 @@ function updateFields() {
     "ice-lens":"Choose transmitted light first and the oblique exposure second, from the same recorded stage.",
     "settling-compare":"Select a before and after photograph under the same light.",
     "settling-depth":"Mark a window around a darkening boundary in both aligned stages.",
+    "rail-strip":"Select the three photographs in left-to-right rail order. Enter each seam's displacement candidates and the ruler-measured end span; only jointly consistent layouts are kept.",
   }[operation()] || instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
@@ -303,6 +306,15 @@ function updateFields() {
   const grains = [[170,264],[444,264],[444,350],[170,350]];
   const examples = {
     overlap:{tiles:[{x:0,y:0},{x:4,y:-3}]},
+    "rail-strip":{
+      end_span_mm:300, span_tolerance_mm:1.0,
+      seams:[
+        [{shift_px:420,evidence:"band repeat A, first plausible shift"},
+         {shift_px:446,evidence:"band repeat A, alternative shift"}],
+        [{shift_px:432,evidence:"band repeat B, first plausible shift"},
+         {shift_px:458,evidence:"band repeat B, alternative shift"}],
+      ],
+    },
     scale:{references:[{points:[[535,466],[635,466]],length_mm:24}]},
     "layer-trace":{points:trace},
     "band-thickness":{points:band},
@@ -379,10 +391,16 @@ function inputForMeasurement(save) {
     params[input.dataset.parameter] = input.type === "number" ? Number(input.value) : input.value;
   }
   const custom = element("advanced").value.trim();
-  if (custom || ["overlap","classify","scale"].includes(operation())) {
+  if (custom || ["overlap","classify","scale","rail-strip"].includes(operation())) {
     const advanced = JSON.parse(custom || element("advanced").placeholder);
     if (!advanced || typeof advanced !== "object" || Array.isArray(advanced)) throw new Error("Advanced parameters must be a JSON object.");
     Object.assign(params, advanced);
+  }
+  if (operation() === "rail-strip") {
+    if (captures.length !== 3) throw new Error("Select the three ordered rail photographs (left, middle, right).");
+    if (!Array.isArray(params.seams) || params.seams.length !== 2) {
+      throw new Error("Provide seams: two entries, each a list of shift_px (or overlap_px) candidates with an evidence note.");
+    }
   }
   if (state.points.length) {
     if (tool.drawing === "pair" && state.points.length !== 2) throw new Error("Mark two locations on the image.");
@@ -526,7 +544,62 @@ async function showFinding(id) {
   metrics(element("saved-stats"), data.report.statistics);
   reportData(element("saved-data"), data.report);
   updateEvidenceLinks();
+  setupRailPanel(data);
   paintFindings();
+}
+function setupRailPanel(data) {
+  const panel = element("rail-strip-panel");
+  const isRail = data.operation === "rail-strip";
+  panel.hidden = !isRail;
+  element("saved-image").closest(".result-image").hidden = isRail;
+  if (!isRail) return;
+  const id = data.id;
+  element("rail-committed-link").href = resURL(id, "rail-plate.png") + "?view=committed";
+  element("rail-retake-link").href = resURL(id, "rail-plate.png") + "?view=retake";
+  const base = element("rail-base-image");
+  base.dataset.railId = id;
+  base.src = resURL(id, "view.png") + "?" + settings({layer: "none", palette: "gray"});
+  base.onclick = event => traceRailOrigin(event, base, id);
+  element("rail-recheck-station").value = "";
+  element("rail-recheck-span").value = "";
+  element("rail-recheck-tolerance").value = "";
+  element("rail-origin-reading").textContent = "";
+  element("rail-recheck-reading").textContent = "";
+}
+async function traceRailOrigin(event, base, id) {
+  const bounds = base.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const x = Math.max(0, Math.min(base.naturalWidth - 1, Math.floor((event.clientX - bounds.left) * base.naturalWidth / bounds.width)));
+  const y = Math.max(0, Math.min(base.naturalHeight - 1, Math.floor((event.clientY - bounds.top) * base.naturalHeight / bounds.height)));
+  try {
+    const answer = await fetchJSON(resURL(id, "rail-origin") + "?" + settings({x, y}));
+    element("rail-origin-reading").replaceChildren(renderRailOrigin(answer, x, y));
+  } catch (error) {
+    element("rail-origin-reading").textContent = error.message;
+  }
+}
+function renderRailOrigin(answer, x, y) {
+  const box = make("div", undefined, "rail-origin-card");
+  box.append(make("strong", `Rail x=${answer.rail_x_px}${"rail_y_px" in answer ? `, y=${answer.rail_y_px}` : ""}`));
+  if (answer.status === "exact_original" || answer.status === "exact_original_with_gaps") {
+    const name = answer.frame_name || ("photo " + answer.frame);
+    box.append(make("p", `Exact original image: ${name}, source column ${answer.source_column_px} px. Verify the photo identity, original position and measured support before retaking.`));
+    if (answer.status === "exact_original_with_gaps" && answer.unsupported_rows) {
+      box.append(make("p", `Note: ${answer.unsupported_rows} row(s) at this column lack measured support.`));
+    }
+  } else if (answer.status === "ambiguous_candidate") {
+    box.append(make("p", "Ambiguous: this rail position can come from more than one original pixel. No exact original-image marker is written."));
+    const list = make("ul");
+    for (const candidate of answer.candidates || []) {
+      list.append(make("li", `${candidate.frame_name} · source column ${candidate.source_column_px} px · ${candidate.supported_rows} supported rows`));
+    }
+    box.append(list);
+  } else if (answer.status === "missing_evidence") {
+    box.append(make("p", `Missing evidence: an original pixel here lacks measured support (source frames ${(answer.unsupported_source_frames || []).join(", ")}). Retake this interval.`));
+  } else {
+    box.append(make("p", "No measured original pixel maps to this rail position."));
+  }
+  return box;
 }
 function updateEvidenceLinks() {
   const id = state.active?.id;
@@ -666,6 +739,32 @@ submit("spot-form",async () => {
   await listSpots();
 });
 submit("review-form",() => review("verified"));
+submit("rail-recheck-form", async () => {
+  const data = state.active;
+  if (!data || data.operation !== "rail-strip") throw new Error("Open a saved rail strip finding first.");
+  const body = { station_id: element("rail-recheck-station").value.trim() };
+  const span = element("rail-recheck-span").value;
+  const tolerance = element("rail-recheck-tolerance").value;
+  if (span !== "") body.end_span_mm = Number(span);
+  if (tolerance !== "") body.span_tolerance_mm = Number(tolerance);
+  const answer = await fetchJSON(resURL(data.id, "rail-recheck"), json(body));
+  const box = make("div", undefined, "rail-origin-card");
+  box.append(make("strong", answer.station_id));
+  if (!answer.present_now) {
+    box.append(make("p", "The station falls outside the current rail. The older result and its candidates remain stored."));
+  } else {
+    box.append(make("p", `Status ${answer.status_before} → ${answer.status_now}. Same status: ${answer.same_status ? "yes" : "no"}.`));
+    if (answer.candidates_now && answer.candidates_now.length) {
+      const list = make("ul");
+      for (const candidate of answer.candidates_now) {
+        list.append(make("li", `${candidate.frame_name} · source column ${candidate.source_column_px} px`));
+      }
+      box.append(list);
+    }
+    box.append(make("p", "The previous saved layout and original candidates are unchanged and still queryable."));
+  }
+  element("rail-recheck-reading").replaceChildren(box);
+});
 submit("check-exchange",async () => {
   const form = element("check-exchange");
   const response = await fetchJSON("/api/exchange/verify",{method:"POST",body:new FormData(form)});
