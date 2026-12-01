@@ -1,0 +1,176 @@
+{
+  "L_lo_mm": 133.3279,
+  "L_hi_mm": 136.12712,
+  "L_max_calibration": {
+    "sh": 0.242424,
+    "sv": 0.243284,
+    "theta_deg": 93.0
+  },
+  "L_min_calibration": {
+    "sh": 0.237624,
+    "sv": 0.238872,
+    "theta_deg": 87.0
+  },
+  "segments_joint_envelope": [
+    {
+      "segment": 1,
+      "length_lo_mm": 54.28165,
+      "length_hi_mm": 58.16538
+    },
+    {
+      "segment": 2,
+      "length_lo_mm": 76.25263,
+      "length_hi_mm": 80.81007
+    }
+  ],
+  "naive_stacked_upper_mm": 138.97545,
+  "corner_chainage_lo_mm": 54.28165,
+  "corner_chainage_hi_mm": 58.16538,
+  "grid_points": 450241,
+  "angle_range_sensitivity": [
+    {
+      "angle_range_deg": [
+        89.5,
+        90.5
+      ],
+      "L_lo_mm": 133.43665,
+      "L_hi_mm": 136.08031,
+      "corner_chainage_band_mm": [
+        55.46266,
+        56.99598
+      ],
+      "pass_vs_140": true
+    },
+    {
+      "angle_range_deg": [
+        89.0,
+        91.0
+      ],
+      "L_lo_mm": 133.4184,
+      "L_hi_mm": 136.09331,
+      "corner_chainage_band_mm": [
+        55.22837,
+        57.23188
+      ],
+      "pass_vs_140": true
+    },
+    {
+      "angle_range_deg": [
+        88.0,
+        92.0
+      ],
+      "L_lo_mm": 133.37664,
+      "L_hi_mm": 136.11386,
+      "corner_chainage_band_mm": [
+        54.75691,
+        57.70066
+      ],
+      "pass_vs_140": true
+    },
+    {
+      "angle_range_deg": [
+        87.0,
+        93.0
+      ],
+      "L_lo_mm": 133.3279,
+      "L_hi_mm": 136.12712,
+      "corner_chainage_band_mm": [
+        54.28165,
+        58.16538
+      ],
+      "pass_vs_140": true
+    },
+    {
+      "angle_range_deg": [
+        85.0,
+        95.0
+      ],
+      "L_lo_mm": 133.20974,
+      "L_hi_mm": 136.1334,
+      "corner_chainage_band_mm": [
+        53.3199,
+        59.08247
+      ],
+      "pass_vs_140": true
+    }
+  ],
+  "limit_cross_table": [
+    {
+      "limit_mm": 128,
+      "verdict": "definite_exceed",
+      "margin_vs_Lmax_mm": -8.127
+    },
+    {
+      "limit_mm": 130,
+      "verdict": "definite_exceed",
+      "margin_vs_Lmax_mm": -6.127
+    },
+    {
+      "limit_mm": 132,
+      "verdict": "definite_exceed",
+      "margin_vs_Lmax_mm": -4.127
+    },
+    {
+      "limit_mm": 134,
+      "verdict": "indeterminate",
+      "margin_vs_Lmax_mm": -2.127
+    },
+    {
+      "limit_mm": 136,
+      "verdict": "indeterminate",
+      "margin_vs_Lmax_mm": -0.127
+    },
+    {
+      "limit_mm": 138,
+      "verdict": "guaranteed_pass",
+      "margin_vs_Lmax_mm": 1.873
+    },
+    {
+      "limit_mm": 140,
+      "verdict": "guaranteed_pass",
+      "margin_vs_Lmax_mm": 3.873
+    },
+    {
+      "limit_mm": 142,
+      "verdict": "guaranteed_pass",
+      "margin_vs_Lmax_mm": 5.873
+    },
+    {
+      "limit_mm": 145,
+      "verdict": "guaranteed_pass",
+      "margin_vs_Lmax_mm": 8.873
+    },
+    {
+      "limit_mm": 150,
+      "verdict": "guaranteed_pass",
+      "margin_vs_Lmax_mm": 13.873
+    }
+  ],
+  "limit_mm": 140.0,
+  "verdict": "guaranteed_pass",
+  "verdict_zh": "在 v1 联合标定包络下可保证全长不超过给定尺寸",
+  "margin_to_limit_mm": 3.8729,
+  "nominal_app_scale_segment_mm": [
+    56.064,
+    78.4694
+  ],
+  "nominal_app_scale_total_mm": 134.5334,
+  "nominal_ruler_reading_segment_mm": [
+    56.2245,
+    78.5248
+  ],
+  "nominal_ruler_reading_total_mm": 134.7493,
+  "angle_sensitivity": {
+    "note": "Shared theta moves the two opposite-sense legs in opposite directions; the joint total extremum uses ONE theta for both legs.",
+    "leg1_length_at_theta_87_nominal_scales_mm": 57.454,
+    "leg1_length_at_theta_93_nominal_scales_mm": 54.638,
+    "leg2_length_at_theta_87_nominal_scales_mm": 76.957,
+    "leg2_length_at_theta_93_nominal_scales_mm": 79.954
+  },
+  "ambiguous_stations_mm": [
+    55.0,
+    56.0,
+    57.0,
+    58.0
+  ]
+}

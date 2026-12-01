@@ -1,0 +1,125 @@
+{
+  "photo": "evidence/ns01-frame0-Before__transmitted.png",
+  "photo_sha256": "fc6a942567ba9f7ea4a7d264b37047f6d295f90cba6212ee8888442fe47e1225",
+  "vertical_ruler": {
+    "name": "Vertical measured mm ruler (left of sheet)",
+    "axis_direction_positive": "+y (toward increasing printed labels)",
+    "endpoints_px": [
+      [
+        50.0,
+        84.0
+      ],
+      [
+        50.0,
+        420.0
+      ]
+    ],
+    "span_px": 336.0,
+    "detected_axis_angle_deg_mod180": 89.99458,
+    "axis_orientation_signed_deg": 89.9946,
+    "pca_point_scatter_px": 100.8007,
+    "tick_count": 29,
+    "tick_rows_px": [
+      84.0,
+      96.0,
+      108.0,
+      120.0,
+      132.0,
+      144.0,
+      156.0,
+      168.0,
+      180.0,
+      192.0,
+      204.0,
+      216.0,
+      228.0,
+      240.0,
+      252.0,
+      264.0,
+      276.0,
+      288.0,
+      300.0,
+      312.0,
+      324.0,
+      336.0,
+      348.0,
+      360.0,
+      372.0,
+      384.0,
+      396.0,
+      408.0,
+      420.0
+    ],
+    "major_tick_rows_px": [
+      84.0,
+      132.0,
+      180.0,
+      228.0,
+      276.0,
+      324.0,
+      372.0,
+      420.0
+    ],
+    "major_tick_count": 8,
+    "tick_lattice_pitch_px_per_interval": 12.0,
+    "tick_lattice_intercept_y_px": 84.0,
+    "tick_lattice_max_residual_px": 0.0,
+    "printed_labels_mm_at_major_ticks": [
+      0,
+      12,
+      23,
+      35,
+      46,
+      58,
+      69,
+      81
+    ],
+    "label_regression_mm_per_px": 0.240079,
+    "label_regression_intercept_mm": -20.0,
+    "reading_last_label_mm": 81,
+    "label_rounding_half_bound_mm": 0.5,
+    "endpoint_half_bound_px": 0.5,
+    "scale_nominal_from_label_span_mm_per_px": 0.241071,
+    "scale_interval_mm_per_px": [
+      0.238872,
+      0.243284
+    ],
+    "scale_nominal_exercise_pitch_mm_per_px": 0.24
+  },
+  "horizontal_ruler": {
+    "name": "Horizontal measured 24 mm bar (bottom-right)",
+    "axis_direction_positive": "+x (left end tick to right end tick)",
+    "endpoints_px": [
+      [
+        535.0,
+        466.0
+      ],
+      [
+        635.0,
+        466.0
+      ]
+    ],
+    "span_px": 100.0,
+    "detected_axis_angle_deg_mod180": 179.8959,
+    "axis_orientation_signed_deg": -0.1041,
+    "pca_point_scatter_px": 32.3122,
+    "bar_row_y_px": 466,
+    "certified_length_mm": 24.0,
+    "endpoint_half_bound_px": 0.5,
+    "scale_nominal_mm_per_px": 0.24,
+    "scale_interval_mm_per_px": [
+      0.237624,
+      0.242424
+    ]
+  },
+  "included_angle": {
+    "detected_from_axes_deg": 90.0,
+    "nominal_archive_deg": 90.0,
+    "archived_range_deg": [
+      87.0,
+      93.0
+    ],
+    "range_basis": "Pixel-axis PCA/tick fits centre the axes at 90.0 deg with sub-pixel scatter; after the probe was refitted the field can only certify the inter-axis angle within this bounded range until the third (diagonal) measured ruler arrives."
+  },
+  "ink_mask_rule": "R,G,B thresholds on light-cyan ruler ink (R>140,G>180,B>200)."
+}

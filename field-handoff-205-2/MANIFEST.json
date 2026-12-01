@@ -1,0 +1,219 @@
+{
+  "schema": "gsb205-package-manifest-v1",
+  "package": "field-handoff-205-2",
+  "task": "GSB-SOLO-205-2",
+  "generated_utc": "2026-12-01T16:36:00Z",
+  "git": {
+    "branch": "gsb_solo_205_2",
+    "commit": "e490d70a9b3d5442decf06938cef9d90dd5fd1eb"
+  },
+  "headline": "Dual-ruler joint calibration v1 (theta 87..93 deg); frozen route P-205 guaranteed <= 140 mm with joint upper bound 136.127 mm; ambiguous mileages 55/56/57/58 mm marked on the original sheet; third-ruler recheck supported.",
+  "file_count": 41,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "17d1b461ae15326646a862f3fc14b799ba4b31c4d45ba636481939d753fe732c",
+      "size_bytes": 5826
+    },
+    {
+      "path": "REPORT-GSB205-2-交接意见.md",
+      "sha256": "670eb455f41514ee112ff9e3a09e8635b3e10f09d9a27b25035c90ef6f83de31",
+      "size_bytes": 19874
+    },
+    {
+      "path": "annotated/01-calibration-evidence.png",
+      "sha256": "5127b0b5735793d7c36382dff3c0a99676b0ac39351d4a3c70b6b1ab037a5ec7",
+      "size_bytes": 249711
+    },
+    {
+      "path": "annotated/02-route-overview.png",
+      "sha256": "4cf6d4f19d6e4de2a0c12114aafaacc7c72140a1240fe28c2ac10d1834a63b3d",
+      "size_bytes": 255741
+    },
+    {
+      "path": "annotated/03-corner-ambiguity.png",
+      "sha256": "739b99f47b500ceebd150e4ed06ad413677c71b37782779a6c71515a4b790212",
+      "size_bytes": 156173
+    },
+    {
+      "path": "annotated/04-guarantee-envelope.png",
+      "sha256": "469223d244d7084c42e7fec89e84ceed42eb2ca2148f77e64216f66abc923e02",
+      "size_bytes": 74396
+    },
+    {
+      "path": "annotated/05-ambiguity-fullsheet.png",
+      "sha256": "0bba0872a30aba5cc70b27be5232548677a25b84fb686d0eedf8eb801dc1bada",
+      "size_bytes": 254032
+    },
+    {
+      "path": "annotated/workbench-ui-findings.png",
+      "sha256": "e06cc22abd6a3fac62025cdcbfdf5126d84b8ffc98c1652db6b786c753516e9f",
+      "size_bytes": 359182
+    },
+    {
+      "path": "annotated/workbench-ui-measure.png",
+      "sha256": "d523f6743e1d5e412d1a6a61a0f581dd48d644f707b43b23d6e3f00934e42b95",
+      "size_bytes": 270712
+    },
+    {
+      "path": "evidence/ns01-frame0-Before__transmitted.png",
+      "sha256": "fc6a942567ba9f7ea4a7d264b37047f6d295f90cba6212ee8888442fe47e1225",
+      "size_bytes": 137872
+    },
+    {
+      "path": "evidence/ns01-frame1-Before__raking.png",
+      "sha256": "e5ced20436aff7feb46bfd3b809a0c4a002d96dbbc7b0e1adef1ce82420b37e5",
+      "size_bytes": 148408
+    },
+    {
+      "path": "evidence/ns01-frame2-After__transmitted.png",
+      "sha256": "48acee4861b2059b9524916346b3bf59d14333749779e889f6eeb35bdf69bdae",
+      "size_bytes": 132772
+    },
+    {
+      "path": "evidence/ns01-frame3-After__raking.png",
+      "sha256": "010abf3d8acaa633f5215ae6e28c7b9be5d6c6bede4286eb59c42864099949ff",
+      "size_bytes": 142823
+    },
+    {
+      "path": "library/blobs/3f/3a2d7d899fd514a09a889dfc376e2adfe07109a1a444ece5037548a085bffd",
+      "sha256": "3f3a2d7d899fd514a09a889dfc376e2adfe07109a1a444ece5037548a085bffd",
+      "size_bytes": 145562
+    },
+    {
+      "path": "library/blobs/5b/5080912a4dd87fdb4d6feb9239d7497cc1dd20e355c8359ee52be7f40cb5f0",
+      "sha256": "5b5080912a4dd87fdb4d6feb9239d7497cc1dd20e355c8359ee52be7f40cb5f0",
+      "size_bytes": 295513
+    },
+    {
+      "path": "library/blobs/64/31409991ca6bbc01c73c1b46ee675c3efa23d7d337679e1e8b125d20d484e0",
+      "sha256": "6431409991ca6bbc01c73c1b46ee675c3efa23d7d337679e1e8b125d20d484e0",
+      "size_bytes": 305762
+    },
+    {
+      "path": "library/blobs/7b/58b0c406994f050ba347109e209fdfe0c6f1e0340f4775baefc2871daa383e",
+      "sha256": "7b58b0c406994f050ba347109e209fdfe0c6f1e0340f4775baefc2871daa383e",
+      "size_bytes": 276288
+    },
+    {
+      "path": "library/blobs/c9/fc37fbf381286575211573f4b79f357bc5bcb134d66e24dd5d43f4fe31e809",
+      "sha256": "c9fc37fbf381286575211573f4b79f357bc5bcb134d66e24dd5d43f4fe31e809",
+      "size_bytes": 285797
+    },
+    {
+      "path": "library/blobs/ef/7052c748d4a40d4c4948aa3e6f953819a897da57e8a880dab2876f725d2ea5",
+      "sha256": "ef7052c748d4a40d4c4948aa3e6f953819a897da57e8a880dab2876f725d2ea5",
+      "size_bytes": 146802
+    },
+    {
+      "path": "library/survey.sqlite3",
+      "sha256": "e5b557c16daa190635a9033d19b795c78e3d85dbac37ffc5a94e4950750ec8a3",
+      "size_bytes": 65536
+    },
+    {
+      "path": "records/calibration-v1.json",
+      "sha256": "3af04aebdd0085e3c46686ed2758c3c587b1b93437f148bdaa1148827d6b91fe",
+      "size_bytes": 3862
+    },
+    {
+      "path": "records/diagonal-ruler-TEMPLATE.json",
+      "sha256": "59401bf70f68ccf41d894eec4fdda855acac9a6691f643a165244fcb148e976b",
+      "size_bytes": 626
+    },
+    {
+      "path": "records/guarantee-p205-v1.json",
+      "sha256": "9cc374afa08d31f50a68003b135a0079722de56ce223b339dce8583864510a24",
+      "size_bytes": 3758
+    },
+    {
+      "path": "records/route-p205-v1.json",
+      "sha256": "efef75a5d424710cd32f86f75b381928b6d7138c67b74c2ac2ab2bf7858a47a6",
+      "size_bytes": 1326
+    },
+    {
+      "path": "records/ruler-evidence.json",
+      "sha256": "f753c0d6a8e96bea7cd6f25d921ce25f846c01692341289407633bd4dab8b424",
+      "size_bytes": 2918
+    },
+    {
+      "path": "records/selftest/recheck-selftest-20261201T162651Z.json",
+      "sha256": "cf7b70e5bc7f19983da3aa8f723671492e2a5414dc3ec8a15062db15c528e45a",
+      "size_bytes": 5970
+    },
+    {
+      "path": "records/snowsection-exchange-GSB205-2.zip",
+      "sha256": "28485cf4042166cf71787b10b74efca33cac3c284391863df0edd7c21dcac2eb",
+      "size_bytes": 570000
+    },
+    {
+      "path": "records/stations-p205-v1.csv",
+      "sha256": "a1f8c65d0bf03fbe12b34b33824f3237e3e728a74165bd350975a9102970d3da",
+      "size_bytes": 1851
+    },
+    {
+      "path": "records/stations-p205-v1.json",
+      "sha256": "e3c72df8d0fdfcf3fc4f9105fae883cfa8861b51ac119441cb055ffff866ad5b",
+      "size_bytes": 12692
+    },
+    {
+      "path": "records/workbench-bindings.json",
+      "sha256": "726969d0e7f44e16e49e152ecf1b4e6e74eb0bb0f12ccb58fd52948054c00046",
+      "size_bytes": 2503
+    },
+    {
+      "path": "reports/native-plate-distance-1a9d27bb.png",
+      "sha256": "ef1d83df3c5a73bf4868a245fa263d291ae448a66cdc996a7d9616c6fb23d041",
+      "size_bytes": 216732
+    },
+    {
+      "path": "reports/native-plate-scale-ffa2b48a.png",
+      "sha256": "d3b5f85c0a6cf48c155e5f85c0eb7cad7348e049484413ef9f9d000d085f2efb",
+      "size_bytes": 216894
+    },
+    {
+      "path": "reports/snowsection-field-sheet-GSB205-2.pdf",
+      "sha256": "778d843aea3c8b5d25bc88182ad1cd0c5221802dd29257b0c6cb8fcec2476b50",
+      "size_bytes": 253457
+    },
+    {
+      "path": "reports/webserver.log",
+      "sha256": "ef651c8fec6b5c4af0a9a057f6f938853021cecc414e29f746675aefc73c99ab",
+      "size_bytes": 3138
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "sha256": "fd50ca610b3b8d63e376084470853e00aa3f65d06838a7b325a357e02a76e935",
+      "size_bytes": 2814
+    },
+    {
+      "path": "scripts/explore_features.py",
+      "sha256": "327ab3d5a9071769326d5542d2b5f6eed687550d158f59473b2533356d181663",
+      "size_bytes": 2901
+    },
+    {
+      "path": "scripts/explore_rulers.py",
+      "sha256": "aa5e67adc5279a63d79b3e7b2dc551b1ad678ff5e35a0f350d1a954f1a1ca431",
+      "size_bytes": 2913
+    },
+    {
+      "path": "scripts/persist_workbench.py",
+      "sha256": "418e1fe22d546ece351b044c9e48962094a16f859cca2c7e3a2c24aa2175cd11",
+      "size_bytes": 7851
+    },
+    {
+      "path": "scripts/recheck_third_ruler.py",
+      "sha256": "25579c0d64b60ced0c8160f4abd9c5871c334cdb871e1acae8008fcf03cdbab7",
+      "size_bytes": 9815
+    },
+    {
+      "path": "scripts/run_analysis.py",
+      "sha256": "0847b6b86ce39f1d5bd100751d35cb20c3a46e3563df69b96e6e4f3067ebf34c",
+      "size_bytes": 53741
+    },
+    {
+      "path": "scripts/ui_screenshot.py",
+      "sha256": "91d658c4356216468f94605053bde3eb01a8db5b0c7c139e40490c00c28075d1",
+      "size_bytes": 2359
+    }
+  ]
+}

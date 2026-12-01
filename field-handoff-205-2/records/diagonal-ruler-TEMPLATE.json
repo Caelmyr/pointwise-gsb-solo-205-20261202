@@ -1,0 +1,9 @@
+{
+  "schema": "gsb205-diagonal-ruler-v1",
+  "_comment": "TEMPLATE — fill with the actual third (diagonal) measured ruler readings when it arrives. Do not fabricate values. endpoints_px are zero-based pixel-centre [x,y] on the SAME NS-01 Before-transmitted capture (sha256 fc6a942567ba9f7e...), measured from the original photo; known_length_mm is the ruler's certified span between the two end marks.",
+  "endpoints_px": [[0.0, 0.0], [0.0, 0.0]],
+  "known_length_mm": 0.0,
+  "endpoint_half_bound_px": 0.5,
+  "length_half_bound_mm": 0.0,
+  "note": "third measured diagonal ruler, same field of view, received <date/shift>"
+}

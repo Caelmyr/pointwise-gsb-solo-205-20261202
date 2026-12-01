@@ -1,0 +1,309 @@
+{
+  "schema": "gsb205-recheck-v2-selftest",
+  "timestamp_utc": "20261201T162651Z",
+  "source_diagonal": "selftest",
+  "diagonal_ruler": {
+    "schema": "gsb205-diagonal-ruler-v1-selftest",
+    "endpoints_px": [
+      [
+        120,
+        380
+      ],
+      [
+        380.0,
+        530.0
+      ]
+    ],
+    "known_length_mm": 72.4741,
+    "endpoint_half_bound_px": 0.0,
+    "length_half_bound_mm": 0.0,
+    "note": "SELF-TEST synthetic diagonal; not field evidence"
+  },
+  "calibration_v1_ref": "records/calibration-v1.json (unchanged)",
+  "route_ref": "records/route-p205-v1.json (frozen original line, unchanged)",
+  "theta_used_deg": [
+    88.0377,
+    90.648
+  ],
+  "theta_solve": {
+    "selftest": true,
+    "theta_solved_interval_deg": [
+      88.0377,
+      90.648
+    ],
+    "theta_samples": 1546875,
+    "rejected_combinations": 0,
+    "diagonal_vector_px": [
+      260.0,
+      150.0
+    ],
+    "diagonal_length_mm": 72.4741
+  },
+  "scale_box_unchanged": {
+    "s_H_mm_per_px": [
+      0.237624,
+      0.242424
+    ],
+    "s_V_mm_per_px": [
+      0.238872,
+      0.243284
+    ]
+  },
+  "limit_mm": 140.0,
+  "guarantee": {
+    "L_lo_mm": 133.37834,
+    "L_hi_mm": 136.08434,
+    "L_max_calibration": {
+      "sh": 0.242424,
+      "sv": 0.243284,
+      "theta_deg": 90.648
+    },
+    "L_min_calibration": {
+      "sh": 0.237624,
+      "sv": 0.238872,
+      "theta_deg": 88.0377
+    },
+    "segments_joint_envelope": [
+      {
+        "segment": 1,
+        "length_lo_mm": 55.39341,
+        "length_hi_mm": 57.68306
+      },
+      {
+        "segment": 2,
+        "length_lo_mm": 76.77612,
+        "length_hi_mm": 79.63375
+      }
+    ],
+    "naive_stacked_upper_mm": 137.31681,
+    "corner_chainage_lo_mm": 55.39341,
+    "corner_chainage_hi_mm": 57.68306,
+    "grid_points": 1056321,
+    "limit_mm": 140.0,
+    "verdict": "guaranteed_pass",
+    "margin_to_limit_mm": 3.9157
+  },
+  "ambiguous_stations_mm": [
+    56.0,
+    57.0
+  ],
+  "definite_image_points": [
+    {
+      "name": "P0 start",
+      "pixel_xy": [
+        100.0,
+        118.0
+      ],
+      "basis": "archived route vertex, re-point directly"
+    },
+    {
+      "name": "P1 corner",
+      "pixel_xy": [
+        240.0,
+        305.0
+      ],
+      "basis": "archived route vertex, re-point directly"
+    },
+    {
+      "name": "P2 end",
+      "pixel_xy": [
+        540.0,
+        175.0
+      ],
+      "basis": "archived route vertex, re-point directly"
+    }
+  ],
+  "grid_station_spreads": [
+    {
+      "station_mm": 0.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 0
+    },
+    {
+      "station_mm": 5.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 0.837
+    },
+    {
+      "station_mm": 10.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 1.674
+    },
+    {
+      "station_mm": 15.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 2.511
+    },
+    {
+      "station_mm": 20.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 3.348
+    },
+    {
+      "station_mm": 25.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 4.185
+    },
+    {
+      "station_mm": 30.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 5.022
+    },
+    {
+      "station_mm": 35.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 5.859
+    },
+    {
+      "station_mm": 40.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 6.696
+    },
+    {
+      "station_mm": 45.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 7.533
+    },
+    {
+      "station_mm": 50.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 8.37
+    },
+    {
+      "station_mm": 55.0,
+      "host_segments": [
+        0
+      ],
+      "max_along_leg_spread_px": 9.207
+    },
+    {
+      "station_mm": 60.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 9.616
+    },
+    {
+      "station_mm": 65.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 9.677
+    },
+    {
+      "station_mm": 70.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 9.738
+    },
+    {
+      "station_mm": 75.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 9.8
+    },
+    {
+      "station_mm": 80.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 9.861
+    },
+    {
+      "station_mm": 85.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 9.922
+    },
+    {
+      "station_mm": 90.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 9.983
+    },
+    {
+      "station_mm": 95.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.044
+    },
+    {
+      "station_mm": 100.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.105
+    },
+    {
+      "station_mm": 105.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.166
+    },
+    {
+      "station_mm": 110.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.227
+    },
+    {
+      "station_mm": 115.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.288
+    },
+    {
+      "station_mm": 120.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.35
+    },
+    {
+      "station_mm": 125.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.411
+    },
+    {
+      "station_mm": 130.0,
+      "host_segments": [
+        1
+      ],
+      "max_along_leg_spread_px": 10.635
+    }
+  ],
+  "verdict": "guaranteed_pass",
+  "note": "Re-check of the SAME archived P-205 pixel line. v1 calibration and the original route record are retained for traceability; this record is the v2 successor."
+}

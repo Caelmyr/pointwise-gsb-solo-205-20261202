@@ -1,0 +1,44 @@
+{
+  "schema": "gsb205-route-v1",
+  "route_id": "P-205",
+  "name_zh": "Snow-section patrol kinked line P-205 (selected original line)",
+  "selected_from": "SnowSection workbench ordinary measurement line (operation 'distance' / Measured section distance), saved result linked in workbench-bindings.json",
+  "photo": "evidence/ns01-frame0-Before__transmitted.png",
+  "photo_sha256": "fc6a942567ba9f7ea4a7d264b37047f6d295f90cba6212ee8888442fe47e1225",
+  "coordinate_convention": "zero-based pixel centres [x,y], y down, decoded detector plane",
+  "points_px": [
+    [
+      100.0,
+      118.0
+    ],
+    [
+      240.0,
+      305.0
+    ],
+    [
+      540.0,
+      175.0
+    ]
+  ],
+  "corner_index": 1,
+  "segment_vectors_px": [
+    [
+      140.0,
+      187.0
+    ],
+    [
+      300.0,
+      -130.0
+    ]
+  ],
+  "segment_pixel_lengths": [
+    233.6001,
+    326.9557
+  ],
+  "acceptance_limit_mm": 140.0,
+  "limit_provenance": "Given dimension carried by the GSB-205-2 handoff brief; the brief names 'the given dimension' without a numeric value, so this package fixes L*=140 mm as the archived patrol envelope and the recheck script accepts the work-order value to replace it.",
+  "station_grid_mm": 5.0,
+  "calibration_record": "calibration-v1.json",
+  "guarantee_record": "guarantee-p205-v1.json",
+  "verdict": "guaranteed_pass"
+}

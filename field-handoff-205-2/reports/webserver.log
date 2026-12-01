@@ -1,0 +1,32 @@
+ * Serving Flask app 'web'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:8428
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [01/Dec/2026 16:31:08] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:31:08] "GET /api/workspaces HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:31:17] "GET /api/workspaces/983591d78cd649e7b6af6d9033f69e0d/results HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:31:17] "POST /api/results/ffa2b48a6b75405dab0d290e7d448f7d/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:31:17] "POST /api/results/1a9d27bbfecf4a5f858e362a7006784c/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:31:17] "GET /api/results/1a9d27bbfecf4a5f858e362a7006784c/plate.png HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:31:17] "GET /api/captures/482807b48f604dec833c609c4b33bf26/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:03] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:03] "GET /assets/survey.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:03] "GET /assets/survey.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:03] "GET /api/tools HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:03] "GET /api/workspaces HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/workspaces/983591d78cd649e7b6af6d9033f69e0d HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/482807b48f604dec833c609c4b33bf26/spots HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/482807b48f604dec833c609c4b33bf26/view.png?view=original&palette=vitrail HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/482807b48f604dec833c609c4b33bf26/spots HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/482807b48f604dec833c609c4b33bf26/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/workspaces/983591d78cd649e7b6af6d9033f69e0d/results HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/b3c7c97082e94264b5eccd43cdf026e4/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/017fc98ca14c473f8c0df2004818f222/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/adf97eb882c64873b472c86a15af2051/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:04] "GET /api/captures/482807b48f604dec833c609c4b33bf26/view.png?view=original&palette=vitrail HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:06] "GET /api/results/ffa2b48a6b75405dab0d290e7d448f7d/layers HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:06] "GET /api/results/ffa2b48a6b75405dab0d290e7d448f7d HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:32:07] "GET /api/results/ffa2b48a6b75405dab0d290e7d448f7d/view.png?layer=path HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:33:01] "GET /api/results/ffa2b48a6b75405dab0d290e7d448f7d/plate.png HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 16:33:01] "GET /api/results/1a9d27bbfecf4a5f858e362a7006784c/plate.png HTTP/1.1" 200 -

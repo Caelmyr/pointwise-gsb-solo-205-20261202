@@ -1,0 +1,63 @@
+{
+  "schema": "gsb205-workbench-bindings-v1",
+  "library_path": "/workspace/field-handoff-205-2/library",
+  "database": "/workspace/field-handoff-205-2/library/survey.sqlite3",
+  "web_launch": "SNOWSECTION_DATA=/workspace/field-handoff-205-2/library SNOWSECTION_BIND=127.0.0.1 SNOWSECTION_PORT=8428 python3 -m snowsection.web  (from /workspace)",
+  "workspace": {
+    "id": "983591d78cd649e7b6af6d9033f69e0d",
+    "title": "GSB-205-2 雪剖面双标尺标定与 P-205 转折巡查线交接档",
+    "source": "snowsection-workbench-ns01-v1",
+    "created_at": "2026-12-01T16:24:58+00:00"
+  },
+  "primary_capture": {
+    "id": "482807b48f604dec833c609c4b33bf26",
+    "name": "Before · transmitted",
+    "frame_hash": "c9fc37fbf381286575211573f4b79f357bc5bcb134d66e24dd5d43f4fe31e809",
+    "measurement_hash": "761016525de69d16d4f83ac1d835027d043217a3916cc8317a99c13ab3771d80",
+    "width": 720,
+    "height": 504,
+    "photo_sha256": "fc6a942567ba9f7ea4a7d264b37047f6d295f90cba6212ee8888442fe47e1225",
+    "evidence_png": "evidence/ns01-frame0-Before__transmitted.png"
+  },
+  "findings": [
+    {
+      "role": "both-rulers-scale-crosscheck",
+      "result_id": "ffa2b48a6b75405dab0d290e7d448f7d",
+      "operation": "scale",
+      "fingerprint": "38758cb3f5dfb9127afaf5cb89a2d059f46f13df78baa0926ec63c8d1c6dac9e",
+      "created_at": "2026-12-01T16:24:59+00:00",
+      "review_revision": 1,
+      "native_decision": {
+        "usable": true,
+        "reason": "Qualified lines agree with the recorded section scale."
+      }
+    },
+    {
+      "role": "selected-route-P205-distance",
+      "result_id": "1a9d27bbfecf4a5f858e362a7006784c",
+      "operation": "distance",
+      "fingerprint": "8711d6813431501b58f8b764d2451b253cf3ecf31551c87f0ccc4a5fef595c36",
+      "created_at": "2026-12-01T16:24:59+00:00",
+      "review_revision": 1,
+      "native_statistics": {
+        "distance_mm": 134.53338,
+        "stations": 136,
+        "observed": 136
+      }
+    }
+  ],
+  "exchange_zip": {
+    "path": "records/snowsection-exchange-GSB205-2.zip",
+    "sha256": "28485cf4042166cf71787b10b74efca33cac3c284391863df0edd7c21dcac2eb",
+    "bytes": 570000,
+    "verified": true
+  },
+  "package_records": {
+    "calibration": "records/calibration-v1.json",
+    "ruler_evidence": "records/ruler-evidence.json",
+    "route": "records/route-p205-v1.json",
+    "guarantee": "records/guarantee-p205-v1.json",
+    "stations_csv": "records/stations-p205-v1.csv",
+    "stations_json": "records/stations-p205-v1.json"
+  }
+}
