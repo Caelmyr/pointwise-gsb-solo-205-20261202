@@ -1,0 +1,15 @@
+name: snowsection-208
+services:
+  workbench:
+    build: .
+    image: snowsection-inspection:208
+    init: true
+    network_mode: bridge
+    environment:
+      SNOWSECTION_DATA: /data
+    ports:
+      - "127.0.0.1:${SNOWSECTION_WEB_PORT:-8428}:8080"
+    volumes:
+      - profile-library:/data
+volumes:
+  profile-library:
