@@ -6,6 +6,7 @@ import os
 import json
 import re
 
+import numpy as np
 from flask import Flask, g, jsonify, make_response, request, send_file
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -15,7 +16,9 @@ from .export import capture_uploads, encoded_csv, fields_for, graphic, grid_csv
 from .frame import Scene, from_upload, original_attachment
 from .fieldreport import field_sheets
 from .intake import commit_capture_batch, example_manifest, stage_capture_batch
+from . import patrol as patrols
 from .restore import create_restored_survey, receipt
+from .spatial import image_points
 from .survey_index import GROUPS, REVIEW_OPTIONS, event_timeline, search_saved
 from .operations import TOOLS, compute, known_operation, reproduce
 from .colour import inspect_point
@@ -23,7 +26,7 @@ from .render import LAYERS, PALETTES, inspection_view, png_bytes, result_image
 from .reviews import change_status, review_directory
 from .spot_sheet import contact_sheet, replay_spots
 from .store import BrokenEvidence, MissingRecord, StaleRecord, WorkspaceStore
-from .values import InputError, boolean, integer, mapping, sequence, text_value
+from .values import InputError, boolean, integer, mapping, record_id, sequence, text_value
 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -349,6 +352,92 @@ def create_app(data_root=None):
         capture = store.find_capture(capture_id)
         spots = store.spot_readings(capture_id)
         return jsonify(replay_spots(store.load_frame(capture), spots))
+
+    @app.post("/api/workspaces/<workspace_id>/patrols")
+    def patrol_create(workspace_id):
+        store.find_workspace(workspace_id)
+        data = payload()
+        capture = store.find_capture(record_id(data.get("capture_id"), "capture"), workspace_id)
+        frame = store.load_frame(capture)
+        spec = patrols.read_spec(data.get("params", {}), frame.shape)
+        report, arrays = patrols.plan_with_spec(frame, spec)
+        record = store.create_patrol(workspace_id, capture, spec.payload(), report, arrays)
+        return jsonify(record.public() | {"events": store.patrol_events(record.id)}), 201
+
+    @app.get("/api/workspaces/<workspace_id>/patrols")
+    def patrol_list(workspace_id):
+        return jsonify(patrols=store.list_patrols(workspace_id))
+
+    @app.get("/api/patrols/<patrol_id>")
+    def patrol_read(patrol_id):
+        record = store.find_patrol(patrol_id)
+        return jsonify(record.public() | {"events": store.patrol_events(record.id)})
+
+    @app.get("/api/patrols/<patrol_id>/view.png")
+    def patrol_view(patrol_id):
+        record = store.find_patrol(patrol_id)
+        arrays = store.load_patrol_arrays(record)
+        layer = request.args.get("layer", "outbound")
+        if layer in ("walked", "photo_footprint"):
+            footprint = store.load_patrol_footprint(record)
+            arrays = dict(arrays)
+            arrays[layer] = footprint["walked" if layer == "walked" else "footprint"]
+        if layer == "none":
+            layer = None
+        elif layer not in LAYERS:
+            raise InputError("Select a supported patrol evidence layer.")
+        plane, used = result_image(arrays, settings(), layer)
+        return image_response(plane, used)
+
+    @app.post("/api/patrols/<patrol_id>/outbound")
+    def patrol_outbound(patrol_id):
+        record = store.find_patrol(patrol_id)
+        data = payload()
+        expected = integer(data.get("revision"), "Patrol revision", 1, 1000000)
+        capture = store.find_capture(record.plan_capture_id, record.workspace_id)
+        shape = (capture.height, capture.width)
+        spec = patrols.read_spec(record.params, shape)
+        start_m, end_m, _ = patrols.dock_masks(spec, shape)
+        line = image_points(data.get("line"), shape, "Walked outbound line", 2, 4000)
+        for zone, point, label in ((start_m, line[0], "start"), (end_m, line[-1], "end")):
+            col, row = int(round(point[0])), int(round(point[1]))
+            window = zone[max(0, row - 1):row + 2, max(0, col - 1):col + 2]
+            if not window.any():
+                raise InputError(f"The walked line must {label} inside the {label} docking zone.")
+        walked_mask = patrols.rasterize_line(shape, line)
+        planned = store.load_patrol_arrays(record)["outbound"]
+        mm = capture.measurement.mm_per_pixel
+        footprint = patrols.footprint_of(walked_mask, spec.photo_range_mm / mm)
+        walked_payload = {
+            "line": [[round(float(x), 3), round(float(y), 3)] for x, y in line],
+            "pixels": int(walked_mask.sum()),
+            "length_mm": round(float(np.hypot(*np.diff(line, axis=0).T).sum()) * mm, 3),
+            "deviation_from_plan": patrols.walked_deviation(walked_mask, planned, mm),
+            "footprint": {"pixels": int(footprint.sum()), "area_mm2": round(float(footprint.sum()) * mm * mm, 3)},
+        }
+        record = store.confirm_patrol_outbound(
+            record.id, expected, walked_payload, patrols.pack_footprint(footprint, walked_mask))
+        return jsonify(record.public() | {"events": store.patrol_events(record.id)}), 201
+
+    @app.post("/api/patrols/<patrol_id>/return-check")
+    def patrol_return_check(patrol_id):
+        record = store.find_patrol(patrol_id)
+        if record.status == "planned":
+            raise InputError("Confirm the walked outbound line before a return evaluation.")
+        data = payload()
+        expected = integer(data.get("revision"), "Patrol revision", 1, 1000000)
+        capture = store.find_capture(record_id(data.get("capture_id"), "capture"), record.workspace_id)
+        plan_capture = store.find_capture(record.plan_capture_id, record.workspace_id)
+        if (capture.height, capture.width) != (plan_capture.height, plan_capture.width):
+            raise InputError("The return photograph does not share the original image grid.")
+        frame = store.load_frame(capture)
+        spec = patrols.read_spec(record.params, frame.shape)
+        footprint = store.load_patrol_footprint(record)["footprint"]
+        planned = store.load_patrol_arrays(record)["homeward"]
+        decision, status = patrols.evaluate_return(frame, spec, footprint, planned, record.plan["return"])
+        decision = decision | {"capture": capture.binding()}
+        record = store.record_patrol_return(record.id, expected, capture, decision, status)
+        return jsonify(record.public() | {"decision": decision, "events": store.patrol_events(record.id)}), 201
 
 
     return app

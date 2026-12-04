@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import grain, colour, colour_change, cover, contours, inlets, lineaments, mosaic, patch_grid, native_check, objects, optical_quality, panel, quality, reflectance, registration, render, routes, scale, texture, transects, treatment
+from . import grain, colour, colour_change, cover, contours, inlets, lineaments, mosaic, patch_grid, native_check, objects, optical_quality, panel, patrol, quality, reflectance, registration, render, routes, scale, texture, transects, treatment
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -132,6 +132,9 @@ TOOLS = OrderedDict([
                            {"smoothing":.85}, "path", "linear luma")),
     ("route", Operation("Continuous sample trace", "Profile inspection", 1, 1, "pair", routes.photo_route,
                        {"maximum_blue_trace_cue":.027,"minimum_clearance_mm":.028}, "path", "mm")),
+    ("patrol-pair", Operation("Round-trip patrol pairing", "Profile inspection", 1, 1, "none", patrol.plan_roundtrip,
+                             {"clearance_out_mm":.05,"clearance_ret_mm":.07,"photo_range_mm":.06,
+                              "strategy":"early_arrival"}, "outbound", "mm")),
     ("clearance", Operation("Boundary clearance profile", "Profile inspection", 1, 1, "pair", routes.line_of_sight,
                            {"min_clearance_mm":.024}, None, "mm")),
     ("transport", Operation("Portable photo fidelity", "Photometry", 1, 1, "none", native_check.transport,

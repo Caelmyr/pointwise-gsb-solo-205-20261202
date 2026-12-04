@@ -14,6 +14,7 @@ from uuid import uuid4
 import numpy as np
 
 from .frame import Frame, Scene, pack_frame, unpack_frame
+from .patrol import unpack_footprint
 from .values import InputError, now_iso, record_id, text_value
 
 
@@ -49,6 +50,22 @@ CREATE TABLE IF NOT EXISTS spot(
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS spots_by_capture ON spot(capture_id);
+CREATE TABLE IF NOT EXISTS patrol(
+  id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspace(id),
+  plan_capture_id TEXT NOT NULL REFERENCES capture(id),
+  strategy TEXT NOT NULL, params TEXT NOT NULL, plan TEXT NOT NULL,
+  plan_arrays_hash TEXT NOT NULL, status TEXT NOT NULL,
+  walked TEXT, footprint_hash TEXT, return_plan TEXT,
+  revision INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS patrols_by_workspace ON patrol(workspace_id);
+CREATE TABLE IF NOT EXISTS patrol_event(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  patrol_id TEXT NOT NULL REFERENCES patrol(id),
+  workspace_id TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS events_by_patrol ON patrol_event(patrol_id);
 """
 
 
@@ -68,6 +85,8 @@ OPERATIONS_RESULT_LIMIT = 96
 CAPTURE_LIMIT = 36
 SPOT_LIMIT = 200
 WORKSPACE_LIMIT = 100
+PATROL_LIMIT = 24
+PATROL_EVENT_LIMIT = 200
 FRAME_BLOB_LIMIT = 42 * 1024**2
 RESULT_BLOB_LIMIT = 35 * 1024**2
 
@@ -202,6 +221,52 @@ def _from_result(row):
     return ResultHandle(
         row["id"], row["workspace_id"], row["operation"], json.loads(row["captures"]), json.loads(row["params"]),
         json.loads(row["report"]), row["array_hash"], row["created_at"], json.loads(row["source"]), row["fingerprint"],
+    )
+
+
+@dataclass(frozen=True)
+class PatrolRecord:
+    id: str
+    workspace_id: str
+    plan_capture_id: str
+    strategy: str
+    params: dict
+    plan: dict
+    plan_arrays_hash: str
+    status: str
+    walked: dict | None
+    footprint_hash: str | None
+    return_plan: dict | None
+    revision: int
+    created_at: str
+    updated_at: str
+
+    def public(self):
+        return {
+            "id": self.id,
+            "workspace_id": self.workspace_id,
+            "plan_capture_id": self.plan_capture_id,
+            "strategy": self.strategy,
+            "status": self.status,
+            "params": self.params,
+            "plan": self.plan,
+            "walked": self.walked,
+            "return_plan": self.return_plan,
+            "has_footprint": self.footprint_hash is not None,
+            "revision": self.revision,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }
+
+
+def _from_patrol(row):
+    return PatrolRecord(
+        row["id"], row["workspace_id"], row["plan_capture_id"], row["strategy"],
+        json.loads(row["params"]), json.loads(row["plan"]), row["plan_arrays_hash"], row["status"],
+        json.loads(row["walked"]) if row["walked"] is not None else None,
+        row["footprint_hash"],
+        json.loads(row["return_plan"]) if row["return_plan"] is not None else None,
+        row["revision"], row["created_at"], row["updated_at"],
     )
 
 
@@ -463,3 +528,110 @@ class WorkspaceStore:
         with closing(self.connect()) as conn:
             rows = conn.execute("SELECT * FROM review WHERE result_id=? ORDER BY revision", (result.id,)).fetchall()
         return [dict(row) for row in rows]
+
+    def create_patrol(self, workspace_id, capture, spec_payload, report, arrays):
+        key = record_id(workspace_id, "survey")
+        self.find_workspace(key)
+        array_hash = self.blobs.put(pack_arrays(arrays), RESULT_BLOB_LIMIT)
+        identity = uuid4().hex
+        stamp = now_iso()
+        with self.transaction() as conn:
+            count = conn.execute("SELECT count(*) FROM patrol WHERE workspace_id=?", (key,)).fetchone()[0]
+            if count >= PATROL_LIMIT:
+                raise InputError("This survey has reached its patrol job limit.")
+            conn.execute(
+                "INSERT INTO patrol VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (identity, key, capture.id, spec_payload["strategy"], json_text(spec_payload), json_text(report),
+                 array_hash, "planned", None, None, None, 1, stamp, stamp),
+            )
+            self._patrol_event(conn, identity, key, "planned", {
+                "capture": capture.binding(),
+                "strategy": spec_payload["strategy"],
+                "statistics": report["statistics"],
+            }, stamp)
+        return self.find_patrol(identity)
+
+    @staticmethod
+    def _patrol_event(conn, patrol_id, workspace_id, kind, payload, stamp):
+        count = conn.execute("SELECT count(*) FROM patrol_event WHERE patrol_id=?", (patrol_id,)).fetchone()[0]
+        if count >= PATROL_EVENT_LIMIT:
+            raise InputError("This patrol job has reached its event limit.")
+        conn.execute(
+            "INSERT INTO patrol_event(patrol_id,workspace_id,kind,payload,created_at) VALUES (?,?,?,?,?)",
+            (patrol_id, workspace_id, kind, json_text(payload), stamp),
+        )
+
+    def find_patrol(self, patrol_id):
+        key = record_id(patrol_id, "patrol")
+        with closing(self.connect()) as conn:
+            row = conn.execute("SELECT * FROM patrol WHERE id=?", (key,)).fetchone()
+        if row is None:
+            raise MissingRecord("The patrol job no longer exists.")
+        return _from_patrol(row)
+
+    def list_patrols(self, workspace_id):
+        key = record_id(workspace_id, "survey")
+        self.find_workspace(key)
+        with closing(self.connect()) as conn:
+            rows = conn.execute("SELECT * FROM patrol WHERE workspace_id=? ORDER BY created_at DESC,id", (key,)).fetchall()
+        return [_from_patrol(row).public() for row in rows]
+
+    def patrol_events(self, patrol_id):
+        patrol = self.find_patrol(patrol_id)
+        with closing(self.connect()) as conn:
+            rows = conn.execute("SELECT * FROM patrol_event WHERE patrol_id=? ORDER BY id", (patrol.id,)).fetchall()
+        return [dict(row, payload=json.loads(row["payload"])) for row in rows]
+
+    def _patrol_row(self, conn, patrol, expected):
+        row = conn.execute("SELECT status, revision FROM patrol WHERE id=?", (patrol.id,)).fetchone()
+        if row is None:
+            raise MissingRecord("The patrol job no longer exists.")
+        if row["revision"] != expected:
+            raise StaleRecord("The patrol job changed. Reload it before this step.")
+        return row
+
+    def confirm_patrol_outbound(self, patrol_id, expected, walked_payload, footprint_data):
+        patrol = self.find_patrol(patrol_id)
+        footprint_hash = self.blobs.put(footprint_data, RESULT_BLOB_LIMIT)
+        stamp = now_iso()
+        with self.transaction() as conn:
+            row = self._patrol_row(conn, patrol, expected)
+            if row["status"] != "planned":
+                raise InputError("The outbound leg is already confirmed for this patrol job.")
+            conn.execute(
+                "UPDATE patrol SET status='outbound_confirmed', walked=?, footprint_hash=?, "
+                "revision=revision+1, updated_at=? WHERE id=? AND revision=?",
+                (json_text(walked_payload), footprint_hash, stamp, patrol.id, expected),
+            )
+            self._patrol_event(conn, patrol.id, patrol.workspace_id, "outbound_confirmed",
+                               {"walked": walked_payload}, stamp)
+        return self.find_patrol(patrol.id)
+
+    def record_patrol_return(self, patrol_id, expected, capture, decision, status):
+        patrol = self.find_patrol(patrol_id)
+        stamp = now_iso()
+        with self.transaction() as conn:
+            row = self._patrol_row(conn, patrol, expected)
+            if row["status"] not in ("outbound_confirmed", "return_ready", "awaiting_retake"):
+                raise InputError("Confirm the walked outbound line before evaluating a return.")
+            conn.execute(
+                "UPDATE patrol SET status=?, return_plan=?, revision=revision+1, updated_at=? "
+                "WHERE id=? AND revision=?",
+                (status, json_text(decision), stamp, patrol.id, expected),
+            )
+            self._patrol_event(conn, patrol.id, patrol.workspace_id, "return_evaluated",
+                               {"capture": capture.binding(), "decision": decision}, stamp)
+        return self.find_patrol(patrol.id)
+
+    def load_patrol_arrays(self, patrol):
+        data = self.blobs.read(patrol.plan_arrays_hash, RESULT_BLOB_LIMIT)
+        return unpack_arrays(data)
+
+    def load_patrol_footprint(self, patrol):
+        if patrol.footprint_hash is None:
+            raise MissingRecord("The patrol job has no photographed footprint yet.")
+        data = self.blobs.read(patrol.footprint_hash, RESULT_BLOB_LIMIT)
+        try:
+            return unpack_footprint(data)
+        except OSError as exc:
+            raise BrokenEvidence(str(exc)) from exc
